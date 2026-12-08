@@ -3,7 +3,7 @@
 # separate nvdriver artifacts while its exact configured build tree still exists.
 set -euo pipefail
 
-/liquorix-package/scripts/debian/container_build-binary.sh "$@"
+bash /liquorix-package/scripts/debian/container_build-binary.sh "$@"
 
 if [[ "${NVDRIVER_BUILD:-0}" == "1" ]]; then
   if ! bash /liquorix-integration/scripts/debian/build-nvdriver-in-container.sh; then
