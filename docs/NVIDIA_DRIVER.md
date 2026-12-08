@@ -2,6 +2,8 @@ The Liquorix provider exposes an explicit, standalone `nvdriver-build` target fo
 
 ## Build and output
 
+For a completed kernel build tree:
+
 ```bash
 KERNEL_SOURCES=/path/to/liquorix-kernel-source \
 KERNEL_OUTPUT=/path/to/completed-kernel-build \
@@ -11,11 +13,19 @@ make -f integrations/nvdriver/Makefile nvdriver-build
 
 Use `KERNEL_ARCH=arm64` for ARM64. The helper requires `.config` and `Module.symvers` from the exact completed kernel build. It defaults to pinned commit `5879d3b33b13a10df22b403927027ca7c19111af` and accepts only a full 40-character SHA override.
 
-The result is a separate tar.gz artifact bundle under `artifacts/nvdriver/<kernel-release>/<arch>/`, containing the compiled `.ko` files, `nvdriver-manifest.json`, and `SHA256SUMS`. The manifest records source and kernel provenance plus compile/load/functional/hardware qualification states.
+The result is a separate tar.gz artifact bundle under `artifacts/nvdriver/<kernel-release>/<arch>/`, containing compiled `.ko` files, `nvdriver-manifest.json`, and `SHA256SUMS`. The manifest records source and kernel provenance plus compile/load/functional/hardware qualification states.
 
-## Current orchestration limitation
+## Liquorix Debian/Ubuntu container integration
 
-The existing Debian/Ubuntu, Arch, and RPM package pipelines build inside upstream Docker containers. They currently expose package artifacts, but not a verified matching kernel source/output directory and `Module.symvers` to the host. The adapter therefore does not guess a path or attempt to build against headers from a different release. Automatic post-package invocation remains blocked until the container pipeline explicitly exports those exact build inputs.
+The Debian/Ubuntu binary-package pipeline now has a manual-only opt-in path:
+
+- Run `NVDRIVER_BUILD=1 make build-debian RELEASE=trixie` (or the matching Ubuntu target), or select **Build optional nvdriver modules** when manually dispatching the GitHub Actions Build workflow.
+- The binary-build container first runs the upstream `container_build-binary.sh` unchanged. Only after it succeeds does the wrapper inspect the still-live `/build/linux-liquorix-*/debian/build` tree.
+- The adapter maps each `build_<arch>_<featureset>_<flavour>` output to exactly one `source_<featureset>` tree, reads the kernel `ARCH` from `.kernelvariables`, and requires `.config` plus `Module.symvers` before invoking the pinned helper.
+- Artifacts are written to the host-mounted `artifacts/nvdriver/` directory and uploaded separately from the kernel packages.
+- If mapping or nvdriver compilation fails, the wrapper emits a warning and preserves the already-produced Liquorix packages. It does not silently fall back to a different kernel tree.
+
+This opt-in path is currently wired only to the Debian/Ubuntu binary container. Arch and RPM builds remain unwired until their exact matching source/output and ABI metadata can be established.
 
 ## Safety
 
