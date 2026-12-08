@@ -28,6 +28,7 @@ jobs:
       - name: Check shell syntax
         run: |
           bash -n scripts/build-nvdriver.sh
+          bash -n scripts/lib/build-deb.sh
           bash -n scripts/debian/build-nvdriver-in-container.sh
           bash -n scripts/debian/container_build-binary-with-nvdriver.sh
           bash -n tests/liquorix-nvdriver-container-fixture.sh
