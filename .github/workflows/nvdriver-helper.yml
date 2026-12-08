@@ -4,11 +4,16 @@ on:
   pull_request:
     paths:
       - "scripts/build-nvdriver.sh"
+      - "scripts/lib/build-deb.sh"
+      - "scripts/debian/build-nvdriver-in-container.sh"
+      - "scripts/debian/container_build-binary-with-nvdriver.sh"
       - "tests/nvdriver-helper-fixture.sh"
+      - "tests/liquorix-nvdriver-container-fixture.sh"
       - "integrations/nvdriver/**"
       - "docs/NVIDIA_DRIVER.md"
       - "scripts/build.sh"
       - ".github/workflows/nvdriver-helper.yml"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
@@ -21,7 +26,11 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
 
       - name: Check shell syntax
-        run: bash -n scripts/build-nvdriver.sh
+        run: |
+          bash -n scripts/build-nvdriver.sh
+          bash -n scripts/debian/build-nvdriver-in-container.sh
+          bash -n scripts/debian/container_build-binary-with-nvdriver.sh
+          bash -n tests/liquorix-nvdriver-container-fixture.sh
 
       - name: Reject unpinned source revisions
         run: |
@@ -43,6 +52,11 @@ jobs:
         run: |
           grep -F 'nvdriver-manifest.json' scripts/build-nvdriver.sh
           grep -F 'SHA256SUMS' scripts/build-nvdriver.sh
+          grep -F 'container_build-binary-with-nvdriver.sh' scripts/lib/build-deb.sh
+          grep -F 'NVDRIVER_BUILD' scripts/lib/build-deb.sh
+          grep -F 'inputs.nvdriver_build' .github/workflows/build.yml
+      - name: Exercise Liquorix in-container build handoff
+        run: bash tests/liquorix-nvdriver-container-fixture.sh
       - name: Exercise hermetic artifact build and manifest
         run: bash tests/nvdriver-helper-fixture.sh
       - name: Verify explicit build entry point
