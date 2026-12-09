@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      nvdriver_build:
+        description: 'Build optional nvdriver modules against the exact Liquorix package build output'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -75,12 +81,16 @@ jobs:
             RELEASE=${{ matrix.release }} \
             ARCH=x86_64 \
             PROCS=2
+        env:
+          NVDRIVER_BUILD: ${{ inputs.nvdriver_build && '1' || '0' }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # ratchet:actions/upload-artifact@v4
         with:
           name: liquorix-${{ matrix.distro }}-${{ matrix.release }}-x86_64
-          path: artifacts/debian/${{ matrix.release }}/
+          path: |
+            artifacts/debian/${{ matrix.release }}/
+            artifacts/nvdriver/
           retention-days: 7
 
   build-arch:

@@ -25,6 +25,11 @@ build_deb() {
     local procs=$3
     local build_num=$4
 
+    case "${NVDRIVER_BUILD:-0}" in
+        0|1) ;;
+        *) log ERROR "NVDRIVER_BUILD must be 0 or 1"; exit 1 ;;
+    esac
+
     local docker_arch="amd64"
     [[ "${ARCH:-x86_64}" == "arm64"   ]] && docker_arch="arm64v8"
     [[ "${ARCH:-x86_64}" == "riscv64" ]] && docker_arch="riscv64"
@@ -81,10 +86,14 @@ build_deb() {
         $(gpg_docker_flags /root) \
         -v "${cache_dir}:/liquorix-package" \
         -v "${artifacts_dir}:/liquorix-package/artifacts/debian/${release}" \
+        -v "${REPO_ROOT}:/liquorix-integration" \
         -e PROCS="$procs" \
         -e BUILD="$build_num" \
+        -e NVDRIVER_BUILD="${NVDRIVER_BUILD:-0}" \
+        -e NVDRIVER_REF="${NVDRIVER_REF:-5879d3b33b13a10df22b403927027ca7c19111af}" \
+        -e NVDRIVER_ARTIFACT_DIR="/liquorix-integration/artifacts/nvdriver" \
         "$binary_image" \
-        /liquorix-package/scripts/debian/container_build-binary.sh \
+        bash /liquorix-integration/scripts/debian/container_build-binary-with-nvdriver.sh \
             "$docker_arch" "$distro" "$release" "$build_num"
 
     log INFO "Binary packages written to ${artifacts_dir}"
