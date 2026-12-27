@@ -19,10 +19,10 @@ Related Rust/DRM integration anchor: [361e242db296dd387eda145115d146b65919e665](
 ## Liquorix-specific evidence required
 
 For every claimed kernel build, record:
-- exact upstream base commit and Liquorix patch queue revision/digest;
-- kernel release, architecture and configuration digest;
+- exact upstream base/source commit and Liquorix patch queue revision/digest;
+- kernel release, architecture and config digest;
 - compiler, Rust toolchain and relevant Rust/Kconfig options;
-- build job and artifact identity, SHA-256 and package metadata;
+- build job and artifact identity, artifact SHA-256 and package metadata;
 - per-capability source/config/build evidence;
 - driver-specific opt-in evidence and any applicable taint semantics.
 
@@ -43,6 +43,6 @@ Use LKFM's canonical schema and report unknown or incomplete observations as ind
 
 ## Safety
 
-No automated writes to driver sysfs controls, forced bind/unbind, VF enablement, VFIO assignment, boot-parameter changes, module loading, host kernel installation, reboot, release or deployment. Preserve upstream's default-deny driver-override behavior. A global override is not a normal workaround and any observed taint must be reported explicitly.
+No automated writes to driver sysfs controls, forced bind/unbind, VF enablement, VFIO assignment, boot-parameter changes, module loading, host kernel installation, reboot, release or deployment. In particular, never write `driver_override`, `bind`, `unbind`, `new_id`, `remove_id` or `sriov_numvfs`. Preserve upstream's default-deny driver-override behavior. A global override is not a normal workaround and any observed taint must be reported explicitly.
 
 Liqxanmod coordinates cross-flavour semantics; Liquorix owns its source, patch, config, toolchain, build and artifact evidence. BDFS is read-only presentation only. Independent review is required before merge or promotion.
