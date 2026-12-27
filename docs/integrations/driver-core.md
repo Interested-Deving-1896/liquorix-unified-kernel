@@ -16,6 +16,12 @@ Relevant areas include:
 
 Related Rust/DRM integration anchor: [361e242db296dd387eda145115d146b65919e665](https://github.com/torvalds/linux/commit/361e242db296dd387eda145115d146b65919e665).
 
+## Upstream source-readiness snapshot (2026-12-27)
+
+The upstream `damentz/liquorix-package` repository's latest observed `x.y/master` branch is `7.3/master`, at commit `ce0ac4c73edb79dd3b963865748fa4a44c4935e5`. The unified build wrapper discovers this branch dynamically and downloads the matching vanilla kernel and Liquorix package archive. No `7.5/master` branch was present in the checked branch listing.
+
+This is a source-readiness snapshot, not a Linux 7.5 support claim. Re-check upstream before updating it. Until a Liquorix 7.5 package branch, exact source commit and matching patch/config evidence exist, this PR remains a qualification contract and must not claim Liquorix 7.5 source inclusion.
+
 ## Liquorix-specific evidence required
 
 For every claimed kernel build, record:
